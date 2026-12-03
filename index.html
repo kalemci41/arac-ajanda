@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Araç Ajanda">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Araç Alım Satım Ajandası</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f5f7; color: #222; }
+  header { background: #1f3a5f; color: #fff; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top));
+           position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  header h1 { margin: 0; font-size: 18px; }
+  main { max-width: 1000px; margin: 0 auto; padding: 12px; padding-bottom: 90px; }
+  input, textarea, select, button { font: inherit; font-size: 16px; }
+  .ozet { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .kart { background: #fff; border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .kart small { color: #666; display: block; font-size: 12px; }
+  .kart b { font-size: 18px; }
+  .araclar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .araclar input { flex: 2; min-width: 180px; }
+  .araclar select { flex: 1; min-width: 110px; }
+  input, textarea, select { padding: 9px; border: 1px solid #ccc; border-radius: 8px; background: #fff; width: 100%; }
+  textarea { min-height: 64px; resize: vertical; }
+  button { padding: 9px 14px; border: 0; border-radius: 8px; cursor: pointer; }
+  .birincil { background: #1f3a5f; color: #fff; }
+  header .birincil { background: #fff; color: #1f3a5f; font-weight: 600; }
+  .ikincil { background: #e3e6ea; color: #222; }
+  .sil { background: #f8d7da; color: #842029; }
+
+  /* Araç kartları */
+  #liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .arac { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: flex; cursor: pointer; overflow: hidden; }
+  .arac:active { background: #f0f3f7; }
+  .kapak { width: 104px; min-height: 104px; flex-shrink: 0; background: #dde3ea center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+  .kapak img { width: 100%; height: 100%; object-fit: cover; }
+  .arac-bilgi { padding: 8px 10px; flex: 1; min-width: 0; }
+  .arac-ust { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .arac-bilgi .ad { font-size: 13px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cipler { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0; }
+  .cip { background: #eef1f5; border-radius: 10px; padding: 1px 7px; font-size: 11px; color: #444; }
+  .fiyatlar { font-size: 12px; color: #555; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+  .fiyatlar span { white-space: nowrap; }
+  .etiket { padding: 2px 8px; border-radius: 10px; font-size: 11px; white-space: nowrap; }
+  .elde { background: #fff3cd; color: #664d03; }
+  .satildi { background: #d1e7dd; color: #0f5132; }
+  .kar { color: #0f5132; font-weight: 600; }
+  .zarar { color: #842029; font-weight: 600; }
+  .bos { text-align: center; color: #888; padding: 30px 10px; grid-column: 1 / -1; }
+
+  /* Pencereler */
+  dialog { border: 0; border-radius: 12px; padding: 0; width: min(760px, 96vw); max-height: 92vh; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  .pencere-bas { position: sticky; top: 0; background: #fff; padding: 12px 16px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+  .pencere-bas h2 { margin: 0; font-size: 17px; }
+  .pencere-govde { padding: 12px 16px; }
+  .pencere-alt { position: sticky; bottom: 0; background: #fff; padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom)); border-top: 1px solid #eee; display: flex; gap: 8px; justify-content: flex-end; }
+  .kapat { background: none; font-size: 22px; padding: 2px 8px; }
+  fieldset { border: 1px solid #e2e2e2; border-radius: 8px; margin: 0 0 12px; padding: 10px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  .alanlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  label { font-size: 13px; color: #555; display: flex; flex-direction: column; gap: 4px; }
+  .genis { grid-column: 1 / -1; }
+
+  .foto-butonlar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .foto-butonlar label { display: inline-block; }
+  .onizleme { display: flex; flex-wrap: wrap; gap: 8px; }
+  .onizleme div { position: relative; width: 84px; height: 84px; }
+  .onizleme img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+  .onizleme button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; padding: 0; border-radius: 50%; background: #c0392b; color: #fff; font-size: 14px; line-height: 24px; }
+  .onizleme .ilk::after { content: "Kapak"; position: absolute; bottom: 4px; left: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 6px; }
+
+  .galeri { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-bottom: 12px; }
+  .galeri img { height: 200px; max-width: 85vw; object-fit: cover; border-radius: 8px; scroll-snap-align: start; cursor: zoom-in; }
+  .detay-bolum h3 { font-size: 14px; margin: 12px 0 6px; color: #1f3a5f; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+  .detay-satir { display: grid; grid-template-columns: 140px 1fr; gap: 8px; padding: 4px 0; font-size: 14px; }
+  .detay-satir span:first-child { color: #666; }
+  .detay-satir span:last-child { white-space: pre-wrap; word-break: break-word; }
+
+  #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; z-index: 100; }
+  #lightbox img { max-width: 100vw; max-height: 100vh; object-fit: contain; }
+  #lightbox.acik { display: flex; }
+
+  @media (max-width: 600px) {
+    dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; }
+    .detay-satir { grid-template-columns: 115px 1fr; }
+    .alanlar { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚗 Araç Ajanda</h1>
+  <button class="birincil" id="yeniBtn">+ Yeni Araç</button>
+</header>
+
+<main>
+  <section class="ozet" id="ozet"></section>
+  <div class="araclar">
+    <input id="ara" type="search" placeholder="Plaka, marka, renk, kişi ara...">
+    <select id="durumFiltre">
+      <option value="">Tümü</option>
+      <option value="elde">Elde</option>
+      <option value="satildi">Satıldı</option>
+    </select>
+    <button class="ikincil" id="disaAktar">Yedek al</button>
+    <button class="ikincil" id="iceAktarBtn">Yedekten yükle</button>
+    <input type="file" id="iceAktar" accept=".json,application/json" hidden>
+  </div>
+  <div id="liste"></div>
+</main>
+
+<!-- Ekle / Düzenle -->
+<dialog id="formPencere">
+  <form id="form" method="dialog">
+    <div class="pencere-bas"><h2 id="formBaslik">Yeni Araç</h2><button type="button" class="kapat" data-kapat>×</button></div>
+    <div class="pencere-govde">
+      <input type="hidden" id="id">
+      <fieldset>
+        <legend>Fotoğraflar</legend>
+        <div class="foto-butonlar">
+          <label class="ikincil" style="padding:9px 14px;border-radius:8px;cursor:pointer;color:#222">📷 Fotoğraf çek
+            <input type="file" id="kamera" accept="image/*" capture="environment" hidden></label>
+          <label class="ikincil" style="padding:9px 14px;border-radius:8px;cursor:pointer;color:#222">🖼️ Galeriden seç
+            <input type="file" id="galeri" accept="image/*" multiple hidden></label>
+          <small id="fotoDurum" style="align-self:center;color:#666"></small>
+        </div>
+        <div class="onizleme" id="onizleme"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Araç Bilgileri</legend>
+        <div class="alanlar">
+          <label>Plaka <input id="plaka" required autocapitalize="characters"></label>
+          <label>Marka <input id="marka" required list="markaListe"></label>
+          <label>Model <input id="model"></label>
+          <label>Yıl <input id="yil" type="number" inputmode="numeric" min="1950" max="2100"></label>
+          <label>Kilometre <input id="km" type="number" inputmode="numeric" min="0"></label>
+          <label>Renk <input id="renk" list="renkListe"></label>
+          <label>Yakıt tipi
+            <select id="yakit"><option value="">Seçiniz</option><option>Benzin</option><option>Dizel</option><option>LPG</option>
+              <option>Benzin + LPG</option><option>Hibrit</option><option>Elektrik</option></select></label>
+          <label>Vites
+            <select id="vites"><option value="">Seçiniz</option><option>Manuel</option><option>Otomatik</option><option>Yarı otomatik</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Hasar &amp; Ekspertiz</legend>
+        <div class="alanlar">
+          <label>Tramer kaydı (₺) <input id="tramer" type="number" inputmode="numeric" min="0" placeholder="Kayıt yoksa 0"></label>
+          <label class="genis">Boyalı / değişen parçalar, hasar açıklaması
+            <textarea id="hasar" placeholder="Örn: Sağ ön çamurluk boyalı, kaput değişen..."></textarea></label>
+          <label class="genis">Ekspertiz notu
+            <textarea id="ekspertiz" placeholder="Ekspertiz yeri, tarihi, sonucu..."></textarea></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Alış</legend>
+        <div class="alanlar">
+          <label>Alış tarihi <input id="alisTarih" type="date" required></label>
+          <label>Alış fiyatı (₺) <input id="alisFiyat" type="number" inputmode="numeric" min="0" required></label>
+          <label>Kimden alındı <input id="satici"></label>
+          <label>Masraflar (₺) <input id="masraf" type="number" inputmode="numeric" min="0" placeholder="Bakım, noter, boya..."></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Satış (satıldıysa doldur)</legend>
+        <div class="alanlar">
+          <label>Satış tarihi <input id="satisTarih" type="date"></label>
+          <label>Satış fiyatı (₺) <input id="satisFiyat" type="number" inputmode="numeric" min="0"></label>
+          <label>Kime satıldı <input id="alici"></label>
+        </div>
+      </fieldset>
+      <label>Notlar <textarea id="not"></textarea></label>
+    </div>
+    <div class="pencere-alt">
+      <button type="button" class="ikincil" data-kapat>Vazgeç</button>
+      <button type="submit" class="birincil" id="kaydetBtn">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Detay -->
+<dialog id="detayPencere">
+  <div class="pencere-bas"><h2 id="detayBaslik"></h2><button type="button" class="kapat" data-kapat>×</button></div>
+  <div class="pencere-govde" id="detayGovde"></div>
+  <div class="pencere-alt">
+    <button class="sil" id="detaySil">Sil</button>
+    <button class="birincil" id="detayDuzenle">Düzenle</button>
+  </div>
+</dialog>
+
+<div id="lightbox"><img alt=""></div>
+
+<datalist id="markaListe">
+  <option>Renault</option><option>Fiat</option><option>Volkswagen</option><option>Toyota</option><option>Ford</option>
+  <option>Hyundai</option><option>Honda</option><option>Opel</option><option>Peugeot</option><option>Citroen</option>
+  <option>Dacia</option><option>Skoda</option><option>Mercedes-Benz</option><option>BMW</option><option>Audi</option>
+  <option>Nissan</option><option>Kia</option><option>Seat</option><option>Volvo</option><option>Togg</option>
+</datalist>
+<datalist id="renkListe">
+  <option>Beyaz</option><option>Siyah</option><option>Gri</option><option>Gümüş</option><option>Füme</option>
+  <option>Kırmızı</option><option>Mavi</option><option>Lacivert</option><option>Yeşil</option><option>Bej</option>
+  <option>Kahverengi</option><option>Turuncu</option><option>Sarı</option><option>Bordo</option>
+</datalist>
+
+<script>
+/* ---------- Ayarlar ---------- */
+const ANAHTAR = "arac-ajanda-kayitlar";
+const ALANLAR = ["plaka","marka","model","yil","km","renk","yakit","vites","tramer","hasar","ekspertiz",
+                 "alisTarih","alisFiyat","satici","masraf","satisTarih","satisFiyat","alici","not"];
+const SAYISAL = new Set(["yil","km","tramer","alisFiyat","masraf","satisFiyat"]);
+const PARA = new Set(["tramer","alisFiyat","masraf","satisFiyat"]);
+const TARIH = new Set(["alisTarih","satisTarih"]);
+const ETIKET = { plaka:"Plaka", marka:"Marka", model:"Model", yil:"Yıl", km:"Kilometre", renk:"Renk", yakit:"Yakıt",
+  vites:"Vites", tramer:"Tramer kaydı", hasar:"Hasar / boya-değişen", ekspertiz:"Ekspertiz notu",
+  alisTarih:"Alış tarihi", alisFiyat:"Alış fiyatı", satici:"Kimden alındı", masraf:"Masraflar",
+  satisTarih:"Satış tarihi", satisFiyat:"Satış fiyatı", alici:"Kime satıldı", not:"Notlar" };
+const BOLUMLER = [
+  ["Araç", ["plaka","marka","model","yil","km","renk","yakit","vites"]],
+  ["Hasar & Ekspertiz", ["tramer","hasar","ekspertiz"]],
+  ["Alış", ["alisTarih","alisFiyat","satici","masraf"]],
+  ["Satış", ["satisTarih","satisFiyat","alici"]],
+  ["Notlar", ["not"]],
+];
+const FOTO_MAKS_KENAR = 1600, FOTO_KALITE = 0.75;
+
+/* ---------- Yardımcılar ---------- */
+const $ = id => document.getElementById(id);
+const tl = n => (Number(n) || 0).toLocaleString("tr-TR") + " ₺";
+const tarih = t => t ? new Date(t + "T00:00").toLocaleDateString("tr-TR") : "-";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const bosMu = v => v === null || v === undefined || v === "";
+
+function degerYaz(alan, v) {
+  if (bosMu(v)) return "";
+  if (alan === "tramer") return Number(v) === 0 ? "Yok (tramersiz)" : tl(v);
+  if (PARA.has(alan)) return tl(v);
+  if (TARIH.has(alan)) return tarih(v);
+  if (alan === "km") return Number(v).toLocaleString("tr-TR") + " km";
+  return String(v);
+}
+
+/* ---------- Kayıt deposu (localStorage) ---------- */
+let kayitlar = JSON.parse(localStorage.getItem(ANAHTAR) || "[]");
+const kayitlariKaydet = () => localStorage.setItem(ANAHTAR, JSON.stringify(kayitlar));
+const satildiMi = k => !bosMu(k.satisFiyat);
+const karHesapla = k => satildiMi(k) ? k.satisFiyat - k.alisFiyat - (k.masraf || 0) : null;
+
+/* ---------- Fotoğraf deposu (IndexedDB) ---------- */
+const veritabani = new Promise((ok, hata) => {
+  const r = indexedDB.open("arac-ajanda", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("fotolar");
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => hata(r.error);
+});
+async function depo(mod, is) {
+  const db = await veritabani;
+  return new Promise((ok, hata) => {
+    const tx = db.transaction("fotolar", mod);
+    const istek = is(tx.objectStore("fotolar"));
+    tx.oncomplete = () => ok(istek && istek.result);
+    tx.onerror = () => hata(tx.error);
+  });
+}
+const fotoKaydet = (id, blob) => depo("readwrite", s => s.put(blob, id));
+const fotoGetir = id => depo("readonly", s => s.get(id));
+const fotoSil = id => { urlBirak(id); return depo("readwrite", s => s.delete(id)); };
+
+const urlOnbellek = new Map();
+async function fotoUrl(id) {
+  if (!urlOnbellek.has(id)) {
+    const blob = await fotoGetir(id);
+    urlOnbellek.set(id, blob ? URL.createObjectURL(blob) : "");
+  }
+  return urlOnbellek.get(id);
+}
+function urlBirak(id) { if (urlOnbellek.get(id)) URL.revokeObjectURL(urlOnbellek.get(id)); urlOnbellek.delete(id); }
+async function fotolariYerlestir(kap) {
+  for (const img of kap.querySelectorAll("img[data-foto]")) img.src = await fotoUrl(img.dataset.foto);
+}
+
+// Telefondan çekilen büyük fotoğrafları küçültüp JPEG olarak saklar
+function fotoKucult(dosya) {
+  return new Promise((ok, hata) => {
+    const url = URL.createObjectURL(dosya);
+    const img = new Image();
+    img.onload = () => {
+      const oran = Math.min(1, FOTO_MAKS_KENAR / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * oran);
+      c.height = Math.round(img.naturalHeight * oran);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : hata(new Error("Fotoğraf işlenemedi")), "image/jpeg", FOTO_KALITE);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); hata(new Error("Fotoğraf okunamadı")); };
+    img.src = url;
+  });
+}
+
+/* ---------- Liste ve özet ---------- */
+function ozetCiz() {
+  const elde = kayitlar.filter(k => !satildiMi(k));
+  const satilan = kayitlar.filter(satildiMi);
+  const toplamKar = satilan.reduce((t, k) => t + karHesapla(k), 0);
+  const sermaye = elde.reduce((t, k) => t + Number(k.alisFiyat || 0) + Number(k.masraf || 0), 0);
+  $("ozet").innerHTML = `
+    <div class="kart"><small>Toplam araç</small><b>${kayitlar.length}</b></div>
+    <div class="kart"><small>Elde olan</small><b>${elde.length}</b></div>
+    <div class="kart"><small>Satılan</small><b>${satilan.length}</b></div>
+    <div class="kart"><small>Eldeki sermaye</small><b>${tl(sermaye)}</b></div>
+    <div class="kart"><small>Toplam kâr/zarar</small><b class="${toplamKar >= 0 ? "kar" : "zarar"}">${tl(toplamKar)}</b></div>`;
+}
+
+function listeCiz() {
+  const q = $("ara").value.toLocaleLowerCase("tr");
+  const durum = $("durumFiltre").value;
+  const gorunen = kayitlar
+    .filter(k => !durum || (durum === "satildi") === satildiMi(k))
+    .filter(k => ALANLAR.map(a => k[a] ?? "").join(" ").toLocaleLowerCase("tr").includes(q))
+    .sort((a, b) => (b.alisTarih || "").localeCompare(a.alisTarih || ""));
+
+  $("liste").innerHTML = gorunen.length ? gorunen.map(k => {
+    const kar = karHesapla(k);
+    const kapak = k.fotolar?.[0];
+    const cipler = [k.yakit, k.vites, bosMu(k.km) ? "" : degerYaz("km", k.km), k.renk,
+      bosMu(k.tramer) ? "" : (Number(k.tramer) === 0 ? "Tramersiz" : "Tramer: " + tl(k.tramer))].filter(Boolean);
+    return `<div class="arac" data-id="${k.id}">
+      <div class="kapak">${kapak ? `<img data-foto="${kapak}" alt="">` : "🚗"}</div>
+      <div class="arac-bilgi">
+        <div class="arac-ust"><b>${esc(k.plaka)}</b>
+          <span class="etiket ${satildiMi(k) ? "satildi" : "elde"}">${satildiMi(k) ? "Satıldı" : "Elde"}</span></div>
+        <div class="ad">${esc(k.marka)} ${esc(k.model)} ${k.yil || ""}</div>
+        <div class="cipler">${cipler.map(c => `<span class="cip">${esc(c)}</span>`).join("")}</div>
+        <div class="fiyatlar">
+          <span>Alış: ${tl(k.alisFiyat)}</span>
+          ${satildiMi(k) ? `<span>Satış: ${tl(k.satisFiyat)}</span>` : ""}
+          ${kar === null ? "" : `<span class="${kar >= 0 ? "kar" : "zarar"}">${kar >= 0 ? "+" : ""}${tl(kar)}</span>`}
+        </div>
+      </div></div>`;
+  }).join("") : `<div class="bos">${kayitlar.length ? "Aramaya uygun kayıt yok." : "Henüz kayıt yok. Sağ üstteki <b>+ Yeni Araç</b> ile ilk aracını ekle."}</div>`;
+  fotolariYerlestir($("liste"));
+  ozetCiz();
+}
+
+/* ---------- Detay ---------- */
+let aktifId = null;
+async function detayAc(id) {
+  const k = kayitlar.find(x => x.id === id);
+  aktifId = id;
+  $("detayBaslik").textContent = `${k.plaka} · ${k.marka} ${k.model || ""}`;
+  const kar = karHesapla(k);
+  let html = k.fotolar?.length ? `<div class="galeri">${k.fotolar.map(f => `<img data-foto="${f}" alt="">`).join("")}</div>` : "";
+  html += `<p><span class="etiket ${satildiMi(k) ? "satildi" : "elde"}">${satildiMi(k) ? "Satıldı" : "Elde"}</span>
+           ${kar === null ? "" : ` &nbsp;Kâr/Zarar: <span class="${kar >= 0 ? "kar" : "zarar"}">${tl(kar)}</span>`}</p>`;
+  for (const [baslik, alanlar] of BOLUMLER) {
+    const satirlar = alanlar.filter(a => !bosMu(k[a]))
+      .map(a => `<div class="detay-satir"><span>${ETIKET[a]}</span><span>${esc(degerYaz(a, k[a]))}</span></div>`).join("");
+    if (satirlar) html += `<div class="detay-bolum"><h3>${baslik}</h3>${satirlar}</div>`;
+  }
+  $("detayGovde").innerHTML = html;
+  $("detayPencere").showModal();
+  $("detayGovde").scrollTop = 0;
+  await fotolariYerlestir($("detayGovde"));
+}
+
+/* ---------- Form ---------- */
+let formFotolar = [];   // formda görünen fotoğraflar (sıralı, ilki kapak)
+let formYeniler = [];   // bu düzenlemede eklenenler (vazgeçilirse silinir)
+let kaydedildi = false;
+
+function formAc(id) {
+  const k = id ? kayitlar.find(x => x.id === id) : null;
+  $("form").reset();
+  $("id").value = k ? k.id : "";
+  ALANLAR.forEach(a => $(a).value = k ? (k[a] ?? "") : "");
+  if (!k) $("alisTarih").value = new Date().toISOString().slice(0, 10);
+  formFotolar = k ? [...(k.fotolar || [])] : [];
+  formYeniler = [];
+  kaydedildi = false;
+  $("formBaslik").textContent = k ? `${k.plaka} düzenle` : "Yeni Araç";
+  $("kaydetBtn").textContent = k ? "Güncelle" : "Kaydet";
+  $("fotoDurum").textContent = "";
+  onizlemeCiz();
+  $("formPencere").showModal();
+}
+
+function onizlemeCiz() {
+  $("onizleme").innerHTML = formFotolar.map((f, i) =>
+    `<div class="${i === 0 ? "ilk" : ""}"><img data-foto="${f}" alt=""><button type="button" data-fotosil="${f}" title="Kaldır">×</button></div>`).join("");
+  fotolariYerlestir($("onizleme"));
+}
+
+async function fotoEkle(e) {
+  const dosyalar = [...e.target.files];
+  e.target.value = "";
+  for (let i = 0; i < dosyalar.length; i++) {
+    $("fotoDurum").textContent = `Fotoğraf işleniyor (${i + 1}/${dosyalar.length})...`;
+    try {
+      const blob = await fotoKucult(dosyalar[i]);
+      const id = "foto-" + yeniId();
+      await fotoKaydet(id, blob);
+      formFotolar.push(id);
+      formYeniler.push(id);
+      onizlemeCiz();
+    } catch (err) { alert(err.message); }
+  }
+  $("fotoDurum").textContent = "";
+}
+$("kamera").onchange = fotoEkle;
+$("galeri").onchange = fotoEkle;
+$("onizleme").onclick = e => {
+  const id = e.target.dataset.fotosil;
+  if (id) { formFotolar = formFotolar.filter(f => f !== id); onizlemeCiz(); }
+};
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if ($("kaydetBtn").disabled) return;   // çift dokunmada iki kez kaydetmeyi önle
+  $("kaydetBtn").disabled = true;
+  try { await formuKaydet(); } finally { $("kaydetBtn").disabled = false; }
+});
+async function formuKaydet() {
+  const eski = kayitlar.find(x => x.id === $("id").value);
+  const k = { id: eski ? eski.id : yeniId() };
+  ALANLAR.forEach(a => {
+    const v = $(a).value.trim();
+    k[a] = SAYISAL.has(a) ? (v === "" ? null : Number(v)) : v;
+  });
+  k.plaka = k.plaka.toLocaleUpperCase("tr");
+  k.fotolar = [...formFotolar];
+  // Kaldırılan fotoğrafları depodan sil
+  const kaldirilan = [...(eski?.fotolar || []), ...formYeniler].filter(f => !formFotolar.includes(f));
+  await Promise.all(kaldirilan.map(fotoSil));
+  eski ? kayitlar[kayitlar.indexOf(eski)] = k : kayitlar.push(k);
+  try { kayitlariKaydet(); } catch { alert("Kayıt yapılamadı: tarayıcı depolama alanı dolu olabilir."); return; }
+  kaydedildi = true;
+  $("formPencere").close();
+  listeCiz();
+}
+
+// Kaydetmeden kapatılırsa yeni eklenen fotoğrafları temizle
+$("formPencere").addEventListener("close", () => {
+  if (!kaydedildi) formYeniler.forEach(fotoSil);
+  formYeniler = [];
+});
+
+/* ---------- Silme ---------- */
+async function sil(id) {
+  const k = kayitlar.find(x => x.id === id);
+  if (!confirm(`${k.plaka} kaydı ve fotoğrafları silinsin mi?`)) return false;
+  await Promise.all((k.fotolar || []).map(fotoSil));
+  kayitlar = kayitlar.filter(x => x.id !== id);
+  kayitlariKaydet();
+  listeCiz();
+  return true;
+}
+
+/* ---------- Olaylar ---------- */
+$("yeniBtn").onclick = () => formAc();
+$("liste").onclick = e => { const kart = e.target.closest(".arac"); if (kart) detayAc(kart.dataset.id); };
+$("detayDuzenle").onclick = () => { $("detayPencere").close(); formAc(aktifId); };
+$("detaySil").onclick = async () => { if (await sil(aktifId)) $("detayPencere").close(); };
+document.querySelectorAll("[data-kapat]").forEach(b => b.onclick = () => b.closest("dialog").close());
+$("ara").oninput = listeCiz;
+$("durumFiltre").onchange = listeCiz;
+
+// Fotoğrafı tam ekran göster
+$("detayGovde").onclick = e => {
+  if (e.target.matches(".galeri img")) {
+    $("lightbox").querySelector("img").src = e.target.src;
+    $("lightbox").classList.add("acik");
+  }
+};
+$("lightbox").onclick = () => $("lightbox").classList.remove("acik");
+
+/* ---------- Yedekleme (fotoğraflar dahil) ---------- */
+const blobDanDataUrl = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+function dataUrlDenBlob(d) {
+  const [bas, veri] = d.split(",");
+  const ikili = atob(veri), dizi = new Uint8Array(ikili.length);
+  for (let i = 0; i < ikili.length; i++) dizi[i] = ikili.charCodeAt(i);
+  return new Blob([dizi], { type: bas.match(/:(.*?);/)[1] });
+}
+
+$("disaAktar").onclick = async () => {
+  const fotolar = {};
+  for (const k of kayitlar) for (const f of k.fotolar || []) {
+    const b = await fotoGetir(f);
+    if (b) fotolar[f] = await blobDanDataUrl(b);
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ surum: 2, kayitlar, fotolar })], { type: "application/json" }));
+  a.download = `arac-ajanda-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+};
+$("iceAktarBtn").onclick = () => $("iceAktar").click();
+$("iceAktar").onchange = async e => {
+  const dosya = e.target.files[0];
+  e.target.value = "";
+  if (!dosya) return;
+  let veri;
+  try { veri = JSON.parse(await dosya.text()); } catch { return alert("Geçersiz yedek dosyası."); }
+  const yeniKayitlar = Array.isArray(veri) ? veri : veri.kayitlar;   // eski sürüm yedekleri de desteklenir
+  if (!Array.isArray(yeniKayitlar)) return alert("Geçersiz yedek dosyası.");
+  if (!confirm(`${yeniKayitlar.length} kayıt yüklenecek ve mevcut kayıtların yerine geçecek. Devam?`)) return;
+  [...urlOnbellek.keys()].forEach(urlBirak);
+  await depo("readwrite", s => s.clear());
+  for (const [id, d] of Object.entries(veri.fotolar || {})) await fotoKaydet(id, dataUrlDenBlob(d));
+  kayitlar = yeniKayitlar;
+  kayitlariKaydet();
+  listeCiz();
+};
+
+/* ---------- Başlat ---------- */
+navigator.storage?.persist?.();   // tarayıcının verileri kendiliğinden silmesini engellemeye çalış
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+listeCiz();
+</script>
+</body>
+</html>
