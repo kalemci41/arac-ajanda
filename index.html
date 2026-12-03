@@ -150,13 +150,11 @@
         </div>
       </fieldset>
       <fieldset>
-        <legend>Hasar &amp; Ekspertiz</legend>
+        <legend>Hasar</legend>
         <div class="alanlar">
           <label>Tramer kaydı (₺) <input id="tramer" type="number" inputmode="numeric" min="0" placeholder="Kayıt yoksa 0"></label>
           <label class="genis">Boyalı / değişen parçalar, hasar açıklaması
             <textarea id="hasar" placeholder="Örn: Sağ ön çamurluk boyalı, kaput değişen..."></textarea></label>
-          <label class="genis">Ekspertiz notu
-            <textarea id="ekspertiz" placeholder="Ekspertiz yeri, tarihi, sonucu..."></textarea></label>
         </div>
       </fieldset>
       <fieldset>
@@ -212,18 +210,18 @@
 <script>
 /* ---------- Ayarlar ---------- */
 const ANAHTAR = "arac-ajanda-kayitlar";
-const ALANLAR = ["plaka","marka","model","yil","km","renk","yakit","vites","tramer","hasar","ekspertiz",
+const ALANLAR = ["plaka","marka","model","yil","km","renk","yakit","vites","tramer","hasar",
                  "alisTarih","alisFiyat","satici","masraf","satisTarih","satisFiyat","alici","not"];
 const SAYISAL = new Set(["yil","km","tramer","alisFiyat","masraf","satisFiyat"]);
 const PARA = new Set(["tramer","alisFiyat","masraf","satisFiyat"]);
 const TARIH = new Set(["alisTarih","satisTarih"]);
 const ETIKET = { plaka:"Plaka", marka:"Marka", model:"Model", yil:"Yıl", km:"Kilometre", renk:"Renk", yakit:"Yakıt",
-  vites:"Vites", tramer:"Tramer kaydı", hasar:"Hasar / boya-değişen", ekspertiz:"Ekspertiz notu",
+  vites:"Vites", tramer:"Tramer kaydı", hasar:"Hasar / boya-değişen",
   alisTarih:"Alış tarihi", alisFiyat:"Alış fiyatı", satici:"Kimden alındı", masraf:"Masraflar",
   satisTarih:"Satış tarihi", satisFiyat:"Satış fiyatı", alici:"Kime satıldı", not:"Notlar" };
 const BOLUMLER = [
   ["Araç", ["plaka","marka","model","yil","km","renk","yakit","vites"]],
-  ["Hasar & Ekspertiz", ["tramer","hasar","ekspertiz"]],
+  ["Hasar", ["tramer","hasar"]],
   ["Alış", ["alisTarih","alisFiyat","satici","masraf"]],
   ["Satış", ["satisTarih","satisFiyat","alici"]],
   ["Notlar", ["not"]],

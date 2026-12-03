@@ -1,5 +1,5 @@
 // İnternet olmadan da açılabilmesi için uygulama dosyalarını önbelleğe alır.
-const ONBELLEK = "arac-ajanda-v2";
+const ONBELLEK = "arac-ajanda-v3";
 const DOSYALAR = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
